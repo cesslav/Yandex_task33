@@ -76,6 +76,35 @@ def parse_nizhnekamsk_auto(soup):
     return items
 
 
+def parse_avto_bars(soup):
+    page_title = soup.find("h1").get_text(strip=True)
+    table = soup.find("div", class_="entry-content").find("table")
+
+    items = []
+    section = ""
+    for row in table.find_all("tr"):
+        texts = []
+        for cell in row.find_all("td"):
+            texts.append(cell.get_text(strip=True))
+
+        if texts[0] == "Наименование работ":  # шапка таблицы
+            continue
+        elif len(texts) == 1:  # вторая цена предыдущей услуги
+            items[-1]["raw_price"] += "; " + texts[0]
+        elif texts[1] == "":  # заголовок раздела: цена пустая
+            section = texts[0]
+        else:  # строка прайса
+            item = {
+                "section_path": [page_title, section],
+                "raw_name": texts[0],
+                "raw_note": "",
+                "raw_price": texts[1],
+                "raw_unit": "",
+            }
+            items.append(item)
+    return items
+
+
 def extract_source(source_id, parse):
     source = find_source(source_id)
     fetched = find_fetched(source_id)
@@ -110,6 +139,7 @@ def extract_source(source_id, parse):
 records = []
 records.extend(extract_source("avtolekarsto", parse_avtolekarsto))
 records.extend(extract_source("nizhnekamsk-auto", parse_nizhnekamsk_auto))
+records.extend(extract_source("avto-bars", parse_avto_bars))
 
 with open(OUT_FILE, "w", encoding="utf-8") as f:
     for record in records:
