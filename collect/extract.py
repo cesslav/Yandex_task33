@@ -46,6 +46,36 @@ def parse_avtolekarsto(soup):
     return items
 
 
+def parse_nizhnekamsk_auto(soup):
+    table = soup.find("table", class_="zebra")
+
+    items = []
+    section = ""
+    labels = []
+    for row in table.find_all("tr"):
+        texts = []
+        for cell in row.find_all("td"):
+            texts.append(cell.get_text(strip=True))
+
+        if len(texts) == 1:  # заголовок раздела
+            section = texts[0]
+        elif texts[0] == "Наименование работ":  # шапка таблицы
+            labels = texts[1:]
+        else:  # строка прайса
+            prices = []
+            for label, value in zip(labels, texts[1:]):
+                prices.append(label + ": " + value)
+            item = {
+                "section_path": [section],
+                "raw_name": texts[0],
+                "raw_note": "",
+                "raw_price": "; ".join(prices),
+                "raw_unit": "",
+            }
+            items.append(item)
+    return items
+
+
 def extract_source(source_id, parse):
     source = find_source(source_id)
     fetched = find_fetched(source_id)
@@ -79,6 +109,7 @@ def extract_source(source_id, parse):
 
 records = []
 records.extend(extract_source("avtolekarsto", parse_avtolekarsto))
+records.extend(extract_source("nizhnekamsk-auto", parse_nizhnekamsk_auto))
 
 with open(OUT_FILE, "w", encoding="utf-8") as f:
     for record in records:
