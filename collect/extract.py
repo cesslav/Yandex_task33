@@ -4,53 +4,81 @@ from pathlib import Path
 
 from bs4 import BeautifulSoup
 
-SOURCE_ID = "avtolekarsto"
-HTML_FILE = Path("data/raw_html") / SOURCE_ID / "page.html"
+RAW_DIR = Path("data/raw_html")
 SOURCES_FILE = Path("data/sources.csv")
 MANIFEST_FILE = Path("data/fetch_manifest.jsonl")
 OUT_FILE = Path("data/raw_services.jsonl")
 
-with open(SOURCES_FILE, encoding="utf-8", newline="") as f:
-    for row in csv.DictReader(f):
-        if row["source_id"] == SOURCE_ID:
-            source = row
 
-with open(MANIFEST_FILE, encoding="utf-8") as f:
-    for line in f:
-        entry = json.loads(line)
-        if entry["source_id"] == SOURCE_ID:
-            fetched = entry
+def find_source(source_id):
+    with open(SOURCES_FILE, encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(f):
+            if row["source_id"] == source_id:
+                return row
 
-html = HTML_FILE.read_bytes()
-soup = BeautifulSoup(html, "html.parser")
 
-table = soup.find("div", class_="table-wrap").find("table")
-rows = table.find_all("tr")
+def find_fetched(source_id):
+    found = None
+    with open(MANIFEST_FILE, encoding="utf-8") as f:
+        for line in f:
+            entry = json.loads(line)
+            if entry["source_id"] == source_id:
+                found = entry
+    return found
 
-page_title = soup.find("h1").get_text(strip=True)
-table_title = table.find_previous("h2").get_text(strip=True)
-section_path = [page_title, table_title]
+
+def parse_avtolekarsto(soup):
+    table = soup.find("div", class_="table-wrap").find("table")
+    page_title = soup.find("h1").get_text(strip=True)
+    table_title = table.find_previous("h2").get_text(strip=True)
+
+    items = []
+    for row in table.find_all("tr"):
+        cells = row.find_all("td")
+        item = {
+            "section_path": [page_title, table_title],
+            "raw_name": cells[0].get_text(strip=True),
+            "raw_note": "",
+            "raw_price": cells[1].get_text(strip=True),
+            "raw_unit": "",
+        }
+        items.append(item)
+    return items
+
+
+def extract_source(source_id, parse):
+    source = find_source(source_id)
+    fetched = find_fetched(source_id)
+
+    html = (RAW_DIR / source_id / "page.html").read_bytes()
+    soup = BeautifulSoup(html, "html.parser")
+
+    records = []
+    for number, item in enumerate(parse(soup), start=1):
+        record = {
+            "source_id": source_id,
+            "company": source["company"],
+            "city": source["city"],
+            "url": source["url"],
+            "fetched_at": fetched["fetched_at"],
+            "section_path": item["section_path"],
+            "row_number": number,
+            "raw_name": item["raw_name"],
+            "raw_note": item["raw_note"],
+            "raw_price": item["raw_price"],
+            "raw_unit": item["raw_unit"],
+            "category": None,
+            "name_norm": None,
+            "group_id": None,
+        }
+        records.append(record)
+
+    print(source_id, len(records))
+    return records
+
 
 records = []
-for number, row in enumerate(rows, start=1):
-    cells = row.find_all("td")
-    record = {
-        "source_id": SOURCE_ID,
-        "company": source["company"],
-        "city": source["city"],
-        "url": source["url"],
-        "fetched_at": fetched["fetched_at"],
-        "section_path": section_path,
-        "row_number": number,
-        "raw_name": cells[0].get_text(strip=True),
-        "raw_note": "",
-        "raw_price": cells[1].get_text(strip=True),
-        "raw_unit": "",
-        "category": None,
-        "name_norm": None,
-        "group_id": None,
-    }
-    records.append(record)
+records.extend(extract_source("avtolekarsto", parse_avtolekarsto))
 
 with open(OUT_FILE, "w", encoding="utf-8") as f:
     for record in records:
