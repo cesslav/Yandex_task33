@@ -1,0 +1,8 @@
+{"source_id": "avtomekhanika-spb", "url": "https://avtomekhanika.spb.ru/", "error": "robots.txt недоступен: ConnectionError после 3 попыток", "failed_at": "2026-11-30T02:15:12+03:00"}
+{"source_id": "autoservice116", "url": "https://autoservice116.ru/", "error": "robots.txt недоступен: HTTP 429 после 3 попыток", "failed_at": "2026-11-30T02:15:32+03:00"}
+{"source_id": "veb-avtoservice-kazan", "url": "https://kazan.veb-avtoservice.ru/", "error": "HTTP 404", "failed_at": "2026-11-30T02:15:40+03:00"}
+{"source_id": "abc-52", "url": "https://abc-52.ru/price", "error": "HTTP 403", "failed_at": "2026-11-30T02:15:47+03:00"}
+{"source_id": "autoservis152", "url": "https://autoservis152.ru/price", "error": "robots.txt недоступен: HTTP 429 после 3 попыток", "failed_at": "2026-11-30T02:16:07+03:00"}
+{"source_id": "veb-avtoservice-nn", "url": "https://nn.veb-avtoservice.ru/czenyi-na-remont-avtomobilej", "error": "HTTP 404", "failed_at": "2026-11-30T02:16:28+03:00"}
+{"source_id": "autoservis96", "url": "https://autoservis96.ru/o-kompanii/prajs-list-na-slesarnye-raboty-avtoservisa-v-ekaterinburge", "error": "robots.txt недоступен: ConnectionError после 3 попыток", "failed_at": "2026-11-30T02:16:48+03:00"}
+{"source_id": "bestway61", "url": "https://bestway61.ru/price/", "error": "HTTP 415", "failed_at": "2026-11-30T02:16:58+03:00"}
